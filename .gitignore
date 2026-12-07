@@ -1,0 +1,9 @@
+/diagnostics/
+*.apk
+*.idsig
+*.jks
+*.keystore
+local.properties
+openhc-identity.json
+.gradle/
+build/
