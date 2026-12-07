@@ -21,6 +21,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -54,7 +55,7 @@ public final class MateActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        log = new ProbeLog(this, "Mate40Pro", "1.1");
+        log = new ProbeLog(this, "Mate40Pro", "1.2");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         ScrollView scroll = new ScrollView(this);
         LinearLayout contents = new LinearLayout(this);
@@ -113,7 +114,7 @@ public final class MateActivity extends Activity {
             if (existing != null && existing.groupFormed) {
                 log.event("discovery_blocked existing_p2p_group");
                 scanning = false;
-                status.setText("系统已有 Wi-Fi Direct 连接。请确认 HiCar 使用「车机自带热点」。");
+                status.setText("系统已有 Wi-Fi Direct 连接。请先用 OpenHC 的热点模式建立 HiCar，再测试独立直连。");
                 renderButtons();
                 return;
             }
@@ -189,12 +190,15 @@ public final class MateActivity extends Activity {
         manager.requestConnectionInfo(channel, info -> {
             if (attempt != scanGeneration) return;
             if (info != null && info.groupFormed && !info.isGroupOwner && info.groupOwnerAddress != null) {
-                if (!joined) log.event("p2p_group_joined wlan_loss_seen=" + wlanChanged);
+                boolean firstJoin = !joined;
                 joining = false;
                 joined = true;
                 ownerIp = info.groupOwnerAddress.getHostAddress();
-                status.setText("Wi-Fi Direct 已连接。请确认 HiCar 画面仍在刷新，再打开传文件页面。");
-                renderButtons();
+                if (firstJoin) {
+                    log.event("p2p_group_joined wlan_loss_seen=" + wlanChanged);
+                    status.setText("Wi-Fi Direct 已连接。请确认 HiCar 画面仍在刷新，再打开传文件页面。");
+                    renderButtons();
+                }
             } else if (joined) {
                 log.event("p2p_group_lost");
                 reset("传文件直连已断开。");
@@ -273,12 +277,16 @@ public final class MateActivity extends Activity {
     }
 
     private void updateWlan() {
+        String message;
         if (originalWlan.isEmpty()) {
-            wlanStatus.setText("系统未提供配对前的 WLAN 状态。请观察 OpenHC 的 HiCar 画面。");
+            message = "系统未提供配对前的 WLAN 状态。请观察 OpenHC 的 HiCar 画面。";
         } else {
             if (!currentWlan().containsAll(originalWlan)) recordWlanLoss("snapshot");
-            wlanStatus.setText(wlanChanged ? "原 WLAN 曾离线或切换，本次并发测试未通过。"
-                    : "仍检测到原 WLAN。请同时观察 HiCar 画面。");
+            message = wlanChanged ? "原 WLAN 曾离线或切换，请核对 HiCar 是否断开。"
+                    : "仍检测到原 WLAN。请同时观察 HiCar 画面。";
+        }
+        if (!TextUtils.equals(wlanStatus.getText(), message)) {
+            wlanStatus.setText(message);
         }
     }
 

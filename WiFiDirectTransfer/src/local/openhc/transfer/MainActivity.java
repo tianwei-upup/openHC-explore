@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
-        log = new ProbeLog(this, "Magic9", "1.2");
+        log = new ProbeLog(this, "Magic9", "1.3");
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         ScrollView scroll = new ScrollView(this);
         LinearLayout panel = new LinearLayout(this);
@@ -62,7 +62,7 @@ public final class MainActivity extends Activity {
         scroll.addView(panel);
         setContentView(scroll);
         label(panel, "Wi-Fi 直连传文件", 26);
-        status = label(panel, "先用 OpenHC 的「车机自带热点」连上无线 HiCar，再创建直连。", 16);
+        status = label(panel, "先用 OpenHC 的热点模式连上无线 HiCar，再创建直连。", 16);
         details = label(panel, "", 18);
         details.setTextIsSelectable(true);
         start = button(panel, "创建独立直连", () -> begin());
@@ -107,7 +107,7 @@ public final class MainActivity extends Activity {
                 if (attempt != generation) return;
                 log.event("preflight_existing_group=" + (group != null));
                 if (group != null) {
-                    end("系统已存在 Wi-Fi Direct 组。请确认 OpenHC 的无线方式为「车机自带热点」。");
+                    end("系统已存在 Wi-Fi Direct 组。请先用 OpenHC 的热点模式建立 HiCar，再测试独立直连。");
                     return;
                 }
                 String unique = UUID.randomUUID().toString().replace("-", "");

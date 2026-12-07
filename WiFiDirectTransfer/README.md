@@ -1,11 +1,11 @@
 # Magic9 与 Mate 40 Pro 双链路联调
 
-荣耀 Magic9 运行 OpenHC 和传文件工具，Mate 40 Pro（HarmonyOS 4.2）使用系统 HiCar 和直连客户端。HiCar 走 Magic9 的个人热点，两个传文件应用走独立的 Wi‑Fi Direct 组。验收时，配对 P2P 和双向传文件期间，HiCar 画面都应持续刷新。
+接收设备运行 OpenHC 和传文件工具，发起设备使用系统 HiCar 和直连客户端。HiCar 使用热点，传文件使用独立的 Wi‑Fi Direct 组。验收时，配对 P2P 和双向传文件期间，HiCar 会话应保持在线，画面应能响应操作。Magic9 和 Mate 40 Pro 的实测结果见[真机联调报告](../docs/field-test-2026-12-07.md)。
 
 ## 连接顺序
 
 1. 在 Magic9 安装 OpenHC。先试 GitHub 发布的 0.3.0。若 HarmonyOS 4.2 无线连接失败，可试上游 README 提到的 LinkeZhang 分支。两版的签名不同，切换版本要卸载原包，原配对记录和设置会丢失。
-2. 在 Magic9 打开个人热点。OpenHC 无线方式选「车机自带热点」，填个人热点的名称、密码和频段。让 Mate 40 Pro 完成无线 HiCar 配对，确认 Magic9 出现投屏画面。
+2. 先用 OpenHC 的「车机开热点」建立无线 HiCar，确认接收设备出现投屏画面。如果测试「车机自带热点」，先在系统设置开启个人热点，将名称、密码和实际频段填入 OpenHC。两种热点模式都可作为独立 P2P 的测试起点。
 3. 保持无线 HiCar 会话。Magic9 打开 `WiFiDirectTransfer.apk`，点「创建独立直连」。Mate 40 Pro 打开 `WiFiDirectMateClient.apk`，搜索 Wi-Fi Direct 设备并选择 Magic9。若弹出配对请求，在 Magic9 上确认。
 4. 把 Magic9 显示的完整 `http://` 地址输入 Mate 40 Pro 的客户端，点「打开传文件页面」。Mate 40 Pro 发送后，在 Magic9 点「保存收到的文件」。Magic9 发送时先点「选择要发送的文件」，再在 Mate 40 Pro 的页面下载。
 5. 先用小文件双向传一次，核对内容，并观察 HiCar 在配对和传输中是否持续刷新。客户端显示的原 WLAN 状态是辅助信息。若 HiCar 中途断开或回连，本次并发测试失败。
@@ -21,6 +21,8 @@
 3. Mate 40 Pro 的「HiCar 直连客户端」→ 导出诊断日志，默认文件名为 `HiCar-P2P-Mate40Pro.txt`。
 
 两个自建应用的日志使用 UTC 时间，记录系统返回码和传输字节数，省略热点口令、传输链接、文件名和文件内容。HiCar 会话和投屏侧事件以 OpenHC 日志为准。下载日志记录服务端读出的字节数，Mate 40 Pro 上的实际落盘仍以浏览器下载结果和文件核对为准。
+
+浏览器的文件选择流程卡住时，可以用 [ADB 上传探针](tools/P2PUploadProbe.java) 单独验证 Mate 到 Magic9 的 Wi-Fi Direct 数据通路。运行方式见[报告中的探针复现步骤](../docs/field-test-2026-12-07.md#adb-上传探针)。
 
 ## 构建
 
