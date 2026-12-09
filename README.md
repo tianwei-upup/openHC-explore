@@ -11,3 +11,4 @@
 
 - [Magic9 与 Mate 40 Pro 真机联调](docs/field-test-2026-12-07.md)
 - [Magic4 与 Mate 60 Pro 文件通路复测](docs/field-test-2026-12-08.md)
+- [小米 13 Ultra 与荣耀 Magic4：HiCar 三场景 DVR 视频传输](docs/field-test-2026-12-09.md)
